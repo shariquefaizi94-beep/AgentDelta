@@ -10,7 +10,7 @@
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-059669)
 ![Amazon Bedrock](https://img.shields.io/badge/Amazon%20Bedrock-opt--in-FF9900)
-![Status](https://img.shields.io/badge/release-0.1.0-64748b)
+![Status](https://img.shields.io/badge/release-0.2.0-64748b)
 
 [Quickstart](#quickstart) · [Architecture](docs/architecture.md) · [AWS integration](docs/aws.md) · [Report viewer](website/) · [AIP-C01 skill map](docs/certification-map.md)
 
