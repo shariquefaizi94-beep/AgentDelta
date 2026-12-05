@@ -1,0 +1,45 @@
+name: Floci integration
+on:
+  push:
+    paths:
+      - 'agentdelta/**'
+      - 'infra/floci/**'
+      - 'scripts/floci_check.py'
+      - 'examples/**'
+      - 'pyproject.toml'
+      - '.github/workflows/floci.yml'
+  pull_request:
+    paths:
+      - 'agentdelta/**'
+      - 'infra/floci/**'
+      - 'scripts/floci_check.py'
+      - 'examples/**'
+      - 'pyproject.toml'
+      - '.github/workflows/floci.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install '.[aws]'
+      - name: Launch isolated emulator and model fixture
+        run: docker compose -f infra/floci/compose.yaml up -d --wait --wait-timeout 180
+      - name: Execute AWS-shaped integration benchmark
+        run: python scripts/floci_check.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: floci-integration-evidence
+          path: reports/floci/
+      - name: Compose logs on failure
+        if: failure()
+        run: docker compose -f infra/floci/compose.yaml logs --tail=100
+      - name: Tear down ephemeral lab
+        if: always()
+        run: docker compose -f infra/floci/compose.yaml down

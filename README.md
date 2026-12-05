@@ -11,6 +11,7 @@
 ![License](https://img.shields.io/badge/License-MIT-059669)
 ![Amazon Bedrock](https://img.shields.io/badge/Amazon%20Bedrock-opt--in-FF9900)
 ![Status](https://img.shields.io/badge/release-0.2.0-64748b)
+[![Floci integration](https://github.com/shariquefaizi94-beep/AgentDelta/actions/workflows/floci.yml/badge.svg)](https://github.com/shariquefaizi94-beep/AgentDelta/actions/workflows/floci.yml)
 
 [Quickstart](#quickstart) · [Architecture](docs/architecture.md) · [AWS integration](docs/aws.md) · [Report viewer](website/) · [AIP-C01 skill map](docs/certification-map.md)
 
@@ -104,6 +105,21 @@ python -m http.server 8000 --bind 127.0.0.1 --directory website
 ```
 
 Open [http://127.0.0.1:8000](http://127.0.0.1:8000) to explore the checked-in report. You can load another local AgentDelta JSON report in the browser without uploading it. No cloud account or external JavaScript is required.
+
+## Free local AWS integration with Floci
+
+Run AgentDelta through real SDK calls to [Floci](https://floci.io/aws/), a local AWS emulator. A deterministic local fixture behind its Bedrock Converse proxy reproduces the interacting change failure without an LLM. The integration also exercises KMS signing, S3 evidence storage and the emulated AgentCore registry/canned invocation.
+
+```bash
+python -m pip install '.[aws]'
+docker compose -f infra/floci/compose.yaml up -d --wait
+python scripts/floci_check.py
+docker compose -f infra/floci/compose.yaml down
+```
+
+[Floci lab guide](docs/floci.md) · [Integration workflow and evidence](https://github.com/shariquefaizi94-beep/AgentDelta/actions/workflows/floci.yml)
+
+The Floci path is explicitly emulated; it does not validate live AWS inference, Knowledge Bases or actual AgentCore execution.
 
 ## Amazon Bedrock
 

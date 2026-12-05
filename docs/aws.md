@@ -2,6 +2,8 @@
 
 **Status:** adapters and runtime are locally mock-tested; no AWS stack has been provisioned or real inference executed for this project. Region availability, model access, quotas, API behavior and costs must be confirmed before deployment. Use an isolated account and synthetic data only.
 
+For account-free development and CI, use the separate [Floci integration lab](floci.md). It exercises SDK protocols without claiming live deployment.
+
 ## 1. Bedrock Converse
 
 Use AWS CLI/SDK credential resolution (for example, AWS SSO or a short-lived role). Do not put credentials in JSON files. Grant the invoking role only the actual model/profile resources and required Bedrock actions; avoid broad `bedrock:*` access.

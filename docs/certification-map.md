@@ -11,3 +11,5 @@ This portfolio maps to the [official AIP-C01 exam guide](https://docs.aws.amazon
 | 5 · Validation and troubleshooting (11%) | Repeated change experiments, minimal observed failure isolation, fail-closed handling, unit tests and CI |
 
 **Current evidence:** local synthetic experiment; automated tests; mock API integrations. **Next evidence:** deploy an isolated AWS environment, run a small authorized comparison, capture real token/latency metrics and publish an appropriately redacted report. Do not represent mock tests as live AWS results.
+
+The [Floci integration lab](floci.md) adds account-free SDK protocol validation for the Bedrock proxy, KMS evidence signing, S3 evidence archival and AgentCore metadata/stub handling. Emulator latency and synthetic token usage are not production AWS measurements.

@@ -16,6 +16,7 @@
 
 ## Next
 
+- [x] Floci emulator integration lab (Bedrock proxy, KMS, S3, AgentCore registry/stub)
 - [ ] Live isolated AWS smoke test and redacted benchmark evidence
 - [ ] Versioned corpus snapshots, broader scenario packs and independent quality evaluation
 - [ ] Parallel execution with explicit per-account throttling
