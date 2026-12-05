@@ -1,5 +1,13 @@
 name: Publish report explorer
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'website/**'
+      - 'benchmarks/floci-2.6.0.json'
+      - 'scripts/check_website.py'
+      - 'scripts/check_website_ui.cjs'
+      - '.github/workflows/pages.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -16,6 +24,10 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - name: Verify published evidence and explorer behavior
+        run: |
+          python3 scripts/check_website.py
+          node scripts/check_website_ui.cjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

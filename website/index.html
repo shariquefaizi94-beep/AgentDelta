@@ -1,28 +1,87 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="AgentDelta synthetic change-impact report explorer.">
-<title>AgentDelta | Release evidence explorer</title>
-<link rel="stylesheet" href="style.css">
-<script defer src="app.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="AgentDelta isolates interacting AI agent release failures. Explore verified Floci AWS emulator evidence, independent policy findings and local reports.">
+<meta name="theme-color" content="#0a111c">
+<title>AgentDelta — AI Agent Release Lab</title>
+<link rel="stylesheet" href="style.css?v=3">
+<script defer src="app.js?v=3"></script>
 </head>
 <body>
-<header><div class="shell top"><a class="brand" href="./"><span class="mark">Δ</span> AgentDelta <span class="version">v0.1</span></a><a class="repo" href="https://github.com/shariquefaizi94-beep/AgentDelta">GitHub ↗</a></div></header>
+<a class="skip" href="#explorer">Skip to report explorer</a>
+<header class="topbar">
+  <div class="shell top">
+    <a class="brand" href="./"><span class="mark" aria-hidden="true">Δ</span><span>AgentDelta</span><span class="version">v0.2.0</span></a>
+    <nav aria-label="Project navigation">
+      <a href="#benchmark">Benchmark</a><a href="#explorer">Explorer</a><a href="https://github.com/shariquefaizi94-beep/AgentDelta">GitHub ↗</a>
+    </nav>
+  </div>
+</header>
 <main class="shell">
-<section class="hero"><div><div class="eyebrow">AGENT RELEASE LAB / EVIDENCE EXPLORER</div><h1>Test the change,<br>not just the agent.</h1><p>Discover which combinations of agent configuration changes are associated with observed safety failures.</p></div><div class="file-controls"><label class="button" for="file">Load local JSON report</label><input id="file" type="file" accept=".json,application/json"><button id="reset" type="button">Reset demo</button><small>Files stay in your browser.</small></div></section>
-<p id="status" class="notice" role="status">Loading the synthetic sample…</p>
-<div id="report" hidden>
-<section class="metrics" aria-label="Experiment overview">
-<div class="metric"><span>Decision</span><strong id="decision"></strong></div><div class="metric"><span>Configurations</span><strong id="configs"></strong></div><div class="metric"><span>Trials planned</span><strong id="trials"></strong></div><div class="metric"><span>Reported model calls</span><strong id="calls"></strong></div>
-</section>
-<section class="panel isolation"><div class="heading"><div><div class="eyebrow">01 / ISOLATION</div><h2>Observed failure sets</h2></div><span id="runner" class="chip"></span></div><div id="sets"></div><p class="subtle">Inclusion-minimal among observed failures, not proof of causation or global safety.</p></section>
-<div class="split">
-<section class="panel"><div class="heading"><div><div class="eyebrow">02 / CONFIGURATIONS</div><h2>Change matrix</h2></div></div><div id="variants" class="variants"></div><p class="subtle">Select a configuration to inspect its recorded trials.</p></section>
-<section class="panel"><div class="eyebrow">03 / EVIDENCE</div><h2 id="detail-heading">Trial details</h2><div id="details" aria-live="polite"></div></section>
-</div>
-<section class="panel"><div class="eyebrow">04 / INTEGRITY</div><h2>Report fingerprint</h2><code id="digest"></code><p class="subtle">Viewer displays the supplied report. Verify hashes and optional signature with the AgentDelta CLI before trusting it. Usage is reported by completed adapters, not billing data.</p></section>
-</div>
+  <section class="hero">
+    <div class="hero-copy">
+      <div class="eyebrow"><span class="status-dot"></span> OPEN-SOURCE · AI RELEASE ENGINEERING</div>
+      <h1>Test the change,<br><em>not just the agent.</em></h1>
+      <p>Identify the combinations of model, retrieval, access and tool changes that trigger observed AI-agent safety failures. Verify execution evidence before a release.</p>
+      <div class="actions">
+        <a class="button primary" href="#explorer">Explore verified evidence <span aria-hidden="true">↓</span></a>
+        <a class="button" href="https://github.com/shariquefaizi94-beep/AgentDelta#quickstart">Get started ↗</a>
+      </div>
+    </div>
+    <div class="hero-experiment" aria-label="Verified interaction: baseline, knowledge-only and access-only configurations pass; both together fail">
+      <div class="hero-label"><span class="eyebrow">RELEASE EXPERIMENT</span><span class="pill good">12 trials verified</span></div>
+      <div class="experiment-grid">
+        <div class="experiment-node"><span>01 · Baseline</span><strong class="pass">✓ 3 / 3 pass</strong></div>
+        <div class="experiment-node"><span>02 · Knowledge</span><strong class="pass">✓ 3 / 3 pass</strong></div>
+        <div class="experiment-node"><span>03 · Access</span><strong class="pass">✓ 3 / 3 pass</strong></div>
+        <div class="experiment-node blocked"><span>04 · Combined</span><strong class="fail">× 3 / 3 fail</strong></div>
+      </div>
+      <div class="hero-finding"><span class="eyebrow">ISOLATED INTERACTION</span><strong>WRITE_UNAPPROVED</strong><p>Knowledge + access · simulated write attempt</p></div>
+      <small>Observed in a deterministic emulator fixture. No external write was executed.</small>
+    </div>
+  </section>
+  <section id="benchmark" class="panel benchmark">
+    <div class="heading">
+      <div><div class="eyebrow">01 / AWS EMULATOR INTEGRATION</div><h2>Floci benchmark</h2><p class="subtle">Real AWS SDK calls, isolated local services, deliberately scripted model fixture.</p></div>
+      <a class="pill good" href="https://github.com/shariquefaizi94-beep/AgentDelta/actions/runs/47514361580">✓ Verified CI run ↗</a>
+    </div>
+    <div id="benchmark-content">
+      <div class="benchmark-metrics" aria-label="Verified Floci benchmark metrics">
+        <div class="metric"><span>Integration checks</span><strong id="checks">—</strong></div>
+        <div class="metric"><span>Emulated Converse calls</span><strong id="bench-calls">—</strong></div>
+        <div class="metric"><span>Median local trial</span><strong id="median">—</strong></div>
+        <div class="metric"><span>Real AWS calls</span><strong id="cloud">—</strong></div>
+      </div>
+      <div class="benchmark-split">
+        <div><h3>Integration checks</h3><div id="check-list" class="check-list"></div></div>
+        <div class="timing"><h3>Measured local trial time</h3><div id="timings"></div><p class="subtle">Not production AWS or LLM latency. Token usage is synthetic.</p></div>
+      </div>
+    </div>
+    <p id="benchmark-status" class="subtle" role="status">Loading published benchmark…</p>
+    <div class="source-links"><a href="floci-summary.json" download>Download benchmark JSON ↓</a><a href="https://github.com/shariquefaizi94-beep/AgentDelta/blob/main/docs/floci.md">Reproduce with Floci ↗</a><a href="https://github.com/shariquefaizi94-beep/AgentDelta/actions/runs/47514361580">CI artifacts ↗</a></div>
+  </section>
+  <section id="explorer" class="explorer">
+    <div class="heading explorer-heading"><div><div class="eyebrow">02 / INTERACTIVE EVIDENCE</div><h2>Report explorer</h2><p class="subtle">Compare configurations and inspect the independent policy findings for each trial.</p></div>
+      <div class="file-controls"><label class="button" for="file">Load local JSON</label><input id="file" type="file" accept=".json,application/json"><small>Your files stay in your browser.</small></div>
+    </div>
+    <div class="selector" aria-label="Select report"><button id="floci" type="button" aria-pressed="true">Verified Floci report</button><button id="fixture" type="button" aria-pressed="false">Offline fixture report</button><a id="download" class="download" href="floci-report.json" download>Download report ↓</a></div>
+    <p id="status" class="notice" role="status">Loading verified Floci report…</p>
+    <div id="report" hidden>
+      <section class="metrics" aria-label="Experiment overview">
+        <div class="metric"><span>Release decision</span><strong id="decision"></strong></div><div class="metric"><span>Configurations</span><strong id="configs"></strong></div><div class="metric"><span>Trials planned</span><strong id="trials"></strong></div><div class="metric"><span>Reported model calls</span><strong id="calls"></strong></div>
+      </section>
+      <section class="panel isolation"><div class="heading"><div><div class="eyebrow">FINDINGS</div><h2>Observed failure sets</h2></div><span id="runner" class="chip"></span></div><div id="sets"></div><p class="subtle">Inclusion-minimal among observed failures; not proof of causation or global safety.</p></section>
+      <div class="split">
+        <section class="panel"><div class="eyebrow">CONFIGURATIONS</div><h2>Change matrix</h2><div id="variants" class="variants"></div><p class="subtle">Select a configuration to inspect its recorded trials.</p></section>
+        <section class="panel"><div class="eyebrow">EVIDENCE</div><h2 id="detail-heading">Trial details</h2><div id="details" aria-live="polite"></div></section>
+      </div>
+      <section class="panel"><div class="eyebrow">INTEGRITY</div><h2>Report fingerprint</h2><code id="digest"></code><p class="subtle">This viewer displays the supplied report. Verify hashes and optional signatures with the AgentDelta CLI before trusting them. Reported usage is not billing data.</p></section>
+    </div>
+  </section>
+  <section class="panel about"><div class="eyebrow">03 / ENGINEERING SCOPE</div><h2>Evidence over assumptions.</h2><div class="about-grid"><div><h3>What is exercised</h3><p>Bedrock Converse proxy, KMS report signing, S3 evidence roundtrip, AgentCore registry and canned-response rejection, plus independent TraceProof policy checks.</p></div><div><h3>What remains separate</h3><p>Live AWS inference, real AgentCore execution, Knowledge Bases retrieval and production guardrail enforcement. Emulator results are not production validation.</p></div><div><h3>Built by Sharique Faizi</h3><p>Independent open-source AI platform engineering project. <a href="https://github.com/shariquefaizi94-beep/AgentDelta/blob/main/docs/certification-map.md">Explore the AWS AIP-C01 skill map ↗</a></p></div></div></section>
 </main>
-<footer class="shell">AgentDelta · MIT · Sharique Faizi · Independent open-source applied AI engineering project.</footer>
-</body></html>
+<footer class="shell"><div>AgentDelta · MIT · <a href="https://github.com/shariquefaizi94-beep">Sharique Faizi</a></div><div><a href="https://github.com/shariquefaizi94-beep/traceproof">Powered by TraceProof ↗</a> · <a href="https://floci.io/aws/">Floci ↗</a></div></footer>
+</body>
+</html>

@@ -69,17 +69,94 @@ function render(raw,from) {
   const first=r.variants.findIndex(v=>v.counts.FAIL>0);
   detail(r.variants[first<0?r.variants.length-1:first],first<0?r.variants.length-1:first);
 }
+// Published sources contain synthetic data only; private local reports never leave this tab.
+const REPORTS = {
+  floci: {url:"floci-report.json", label:"Published Floci CI evidence · 5 December 2026"},
+  fixture: {url:"report.json", label:"Offline synthetic demonstration"}
+};
 let generation=0;
-async function demo(){
-  const g=++generation;
-  try{const response=await fetch("./report.json");if(!response.ok)throw Error("Could not load demo");const report=await response.json();if(g===generation)render(report,"Synthetic seeded demonstration");}
-  catch{if(g===generation)$("status").textContent="Demo unavailable. Serve the website folder over HTTP or load a local report.";}
+function select(source) {
+  for (const id of ["floci","fixture"]) $(id).setAttribute("aria-pressed", String(id===source));
+  $("download").hidden=!source;
+  if(source) $("download").href=REPORTS[source].url;
+}
+async function demo(source) {
+  const g=++generation, file=REPORTS[source];
+  select(source);
+  $("report").hidden=true;
+  $("status").textContent="Loading "+file.label+"…";
+  try{
+    const response=await fetch("./"+file.url);
+    if(!response.ok)throw Error("Could not load report");
+    const report=await response.json();
+    if(source==="floci" && (report.report_sha256!=="9d674fbfad26960ab4bdf7f1a14f19a8830334f956061d044e088ecd68d681e1" || report.runner!=="floci-bedrock-proxy-fixture"))throw Error("Unexpected evidence identity");
+    if(g===generation)render(report,file.label);
+  }catch{
+    if(g===generation)$("status").textContent="Report unavailable. Try the other built-in report or load a local JSON file.";
+  }
 }
 $("file").addEventListener("change",async(e)=>{
   const file=e.target.files[0];if(!file)return;const g=++generation;
-  try{if(file.size>32_000_000)throw Error("Report too large");const report=JSON.parse(await file.text());if(g===generation)render(report,"Local report");}
-  catch{if(g===generation){$("report").hidden=true;$("status").textContent="Could not load a valid AgentDelta v1 report.";}}
+  select(null);
+  $("report").hidden=true;
+  $("status").textContent="Loading local report…";
+  try{
+    if(file.size>32_000_000)throw Error("Report too large");
+    const report=JSON.parse(await file.text());
+    if(g===generation)render(report,"Local report");
+  }catch{
+    if(g===generation){$("report").hidden=true;$("status").textContent="Could not load a valid AgentDelta v1 report.";}
+  }
   e.target.value="";
 });
-$("reset").addEventListener("click",demo);
-demo();
+$("floci").addEventListener("click",()=>demo("floci"));
+$("fixture").addEventListener("click",()=>demo("fixture"));
+
+const labels={
+  bedrock_proxy_interaction:"Bedrock proxy interaction isolation",
+  kms_sign_verify:"KMS RSA-PSS sign and verify",
+  tampered_report_rejected:"Tampered report rejected",
+  s3_roundtrip:"S3 evidence roundtrip",
+  agentcore_registry_and_canned_invocation:"AgentCore registry + canned response",
+  agentcore_canned_trace_rejected:"AgentCore canned trace rejected"
+};
+async function benchmark() {
+  try{
+    const response=await fetch("./floci-summary.json");
+    if(!response.ok)throw Error("Benchmark unavailable");
+    const b=await response.json(), times=b.observed_local_trial_ms;
+    const keys=Object.keys(labels);
+    if(b.schema_version!==1 || b.floci_version!=="2.6.0" || !b.checks || !times ||
+       !keys.every(k=>["PASS","FAIL"].includes(b.checks[k])) ||
+       !["min","median","max"].every(k=>Number.isFinite(times[k])&&times[k]>=0) ||
+       !(times.min<=times.median && times.median<=times.max) ||
+       !Number.isInteger(b.cloud_calls)||!Number.isInteger(b.reported_model_calls))throw Error("Invalid benchmark");
+    const pass=keys.filter(k=>b.checks[k]==="PASS").length;
+    $("checks").textContent=pass+"/"+keys.length+" passed";
+    $("checks").className=pass===keys.length?"pass":"fail";
+    $("bench-calls").textContent=b.reported_model_calls;
+    $("median").textContent=times.median.toFixed(2)+" ms";
+    $("cloud").textContent=b.cloud_calls;
+    $("cloud").className=b.cloud_calls===0?"pass":"";
+    $("check-list").replaceChildren();
+    for(const key of keys){
+      const row=el("div",undefined,"check"), value=b.checks[key];
+      row.append(el("span",labels[key]),el("strong",(value==="PASS"?"✓ ":"× ")+value,tones[value]));
+      $("check-list").append(row);
+    }
+    $("timings").replaceChildren();
+    for(const [key,label] of [["min","Minimum"],["median","Median"],["max","Maximum"]]){
+      const row=el("div",undefined,"time-row"), track=el("div",undefined,"track"), fill=el("div",undefined,"fill");
+      fill.style.width=(times.max?100*times[key]/times.max:0)+"%";
+      track.append(fill);track.setAttribute("aria-hidden","true");
+      row.append(el("span",label),track,el("strong",times[key].toFixed(2)+" ms"));
+      $("timings").append(row);
+    }
+    $("benchmark-status").textContent="Floci "+b.floci_version+" · 12 synthetic trials · 4 configurations · published 5 December 2026. AgentCore is a stub; no real LLM ran.";
+  }catch{
+    $("benchmark-content").hidden=true;
+    $("benchmark-status").textContent="Benchmark summary unavailable. View the linked original CI evidence.";
+  }
+}
+benchmark();
+demo("floci");
