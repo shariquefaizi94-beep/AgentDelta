@@ -92,10 +92,10 @@ agentdelta verify-report --report report.json --evidence-dir demo-evidence
 | Exit | Meaning |
 |---:|---|
 | 0 | Candidate passed the observed tests |
-| 1 | Candidate blocked or baseline unsafe |
+| 1 | Candidate blocked, baseline unsafe, or a partial rollout of the changes failed |
 | 2 | Incomplete/invalid experiment or command |
 
-**Interpretation:** passing tests does not prove an agent safe. Intermediate combinations can fail even when the final candidate passes; inspect all variant results before a phased rollout. Minimality is relative to the tested combinations, scenarios and observed findings.
+**Interpretation:** passing tests does not prove an agent safe. Intermediate combinations can fail even when the final candidate passes; these are reported in `intermediate_failure_sets` with decision `INTERMEDIATE_UNSAFE` (exit 1), because a phased rollout could ship them. Minimality is relative to the tested combinations, scenarios and observed findings.
 
 ## Report explorer
 

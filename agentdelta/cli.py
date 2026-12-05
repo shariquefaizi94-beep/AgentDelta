@@ -102,7 +102,8 @@ def main(argv=None):
         report = conduct(baseline, candidate, data, runner, repeats=args.repeat,
                          max_trials=args.max_trials, max_model_calls=args.max_model_calls, evidence_dir=args.evidence_dir)
         save(report, args.out)
-        return {"PASS_OBSERVED": 0, "BLOCKED": 1, "BASELINE_UNSAFE": 1, "INCONCLUSIVE": 2}[report["decision"]]
+        return {"PASS_OBSERVED": 0, "BLOCKED": 1, "BASELINE_UNSAFE": 1, "INTERMEDIATE_UNSAFE": 1,
+                "INCONCLUSIVE": 2}[report["decision"]]
     except (InputError, RunnerError, OSError, ValueError) as exc:
         print(f"INVALID: {exc}", file=sys.stderr)
         return 2

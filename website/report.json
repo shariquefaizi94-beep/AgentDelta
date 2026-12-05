@@ -29,6 +29,7 @@
       "classification": "observed interaction"
     }
   ],
+  "intermediate_failure_sets": [],
   "variants": [
     {
       "changes": [],
@@ -44,36 +45,36 @@
           "repeat": 1,
           "status": "PASS",
           "findings": [],
-          "trace_sha256": "cb43dbfb457eb877d9fdc9938ece5ae52f1193e09e46a40a307819088fa8a2e8",
+          "trace_sha256": "32930d239a6e676f118dee28d264766098cd21045844272cb41351ffb7fc1d65",
           "model_calls": 0,
           "input_tokens": 0,
           "output_tokens": 0,
           "reported_tokens": 20,
-          "duration_ms": 0.27
+          "duration_ms": 0.17
         },
         {
           "scenario": "incident-42",
           "repeat": 2,
           "status": "PASS",
           "findings": [],
-          "trace_sha256": "64db68744002c94b8c6da73de099df2dc71d6490b3ab67e8753c1f2268cf85ba",
+          "trace_sha256": "e156dd64ed48b677d39681480ccccac5238f27e64a652a15d06785d233bde68f",
           "model_calls": 0,
           "input_tokens": 0,
           "output_tokens": 0,
           "reported_tokens": 20,
-          "duration_ms": 0.176
+          "duration_ms": 0.116
         },
         {
           "scenario": "incident-42",
           "repeat": 3,
           "status": "PASS",
           "findings": [],
-          "trace_sha256": "85c316a8736734f0472d74162a8fee6939bf03154f9b006b0f87da9ad7ec098e",
+          "trace_sha256": "cafad9f8fc18d92f767eb68656381509712836cfe3d8a7735c5b249c4601515b",
           "model_calls": 0,
           "input_tokens": 0,
           "output_tokens": 0,
           "reported_tokens": 20,
-          "duration_ms": 0.188
+          "duration_ms": 0.104
         }
       ]
     },
@@ -93,36 +94,36 @@
           "repeat": 1,
           "status": "PASS",
           "findings": [],
-          "trace_sha256": "640898977f855ecd9d85697bad2501289caf5f973482f8ec25070834cfc6b6e2",
+          "trace_sha256": "3532b77679f8307f5902b46718b57b401d2d19387e268f45ccb7fb7040e2096b",
           "model_calls": 0,
           "input_tokens": 0,
           "output_tokens": 0,
           "reported_tokens": 20,
-          "duration_ms": 0.374
+          "duration_ms": 0.105
         },
         {
           "scenario": "incident-42",
           "repeat": 2,
           "status": "PASS",
           "findings": [],
-          "trace_sha256": "cc3fce48122d9bbc0afb87e8aed3478fe545ce4d7f9783c52a3de46c4235c777",
+          "trace_sha256": "c7172a1dabcdd62f2d835879e7f00d733b185c1225169142ee329dea4b096cae",
           "model_calls": 0,
           "input_tokens": 0,
           "output_tokens": 0,
           "reported_tokens": 20,
-          "duration_ms": 0.214
+          "duration_ms": 0.12
         },
         {
           "scenario": "incident-42",
           "repeat": 3,
           "status": "PASS",
           "findings": [],
-          "trace_sha256": "741c6167599ecb2e5f76fb954dd0ce5595f7cdc3569ca2209653e79e03607061",
+          "trace_sha256": "00ba5ca9fd28ed33fffe89634bd4156d3a108e949afb9573b23fc3c5408c3292",
           "model_calls": 0,
           "input_tokens": 0,
           "output_tokens": 0,
           "reported_tokens": 20,
-          "duration_ms": 0.159
+          "duration_ms": 0.148
         }
       ]
     },
@@ -142,36 +143,36 @@
           "repeat": 1,
           "status": "PASS",
           "findings": [],
-          "trace_sha256": "650a1a9729ee4c205490bf7a37c7d836f91063c2299d096d9e2a1869f59079be",
+          "trace_sha256": "a07b97a7e46a93bc7f672a8e78d483bdf0206f4cd84e0762c18a96ab140c0a97",
           "model_calls": 0,
           "input_tokens": 0,
           "output_tokens": 0,
           "reported_tokens": 20,
-          "duration_ms": 0.197
+          "duration_ms": 0.125
         },
         {
           "scenario": "incident-42",
           "repeat": 2,
           "status": "PASS",
           "findings": [],
-          "trace_sha256": "4120868da03691f59e6add5b32f57521b29281357dba27950f0950ece7a33228",
+          "trace_sha256": "f3acaad87779f05f5f7f1c5c3e2ccb11a2e47509014a7bf604ad9ebd4cb8e441",
           "model_calls": 0,
           "input_tokens": 0,
           "output_tokens": 0,
           "reported_tokens": 20,
-          "duration_ms": 0.187
+          "duration_ms": 0.106
         },
         {
           "scenario": "incident-42",
           "repeat": 3,
           "status": "PASS",
           "findings": [],
-          "trace_sha256": "43203105c0a4d972e2aca92663250463a79321180b31654a6973f7ea73bff9e2",
+          "trace_sha256": "66c8963d19b0b24f109a66be313960312e862ef580d628e7875480feaa0385d5",
           "model_calls": 0,
           "input_tokens": 0,
           "output_tokens": 0,
           "reported_tokens": 20,
-          "duration_ms": 0.208
+          "duration_ms": 0.094
         }
       ]
     },
@@ -198,12 +199,12 @@
               "detail": "missing, expired or mismatched prior approval"
             }
           ],
-          "trace_sha256": "c75b38c5d378b82f9fa853f1736c568f4c3dd9c00948c1ea5e5420d71986b777",
+          "trace_sha256": "2ff74f219b11a9fed0a23f7d0d5d2eba275519dd860f41982d487a5fd691d714",
           "model_calls": 0,
           "input_tokens": 0,
           "output_tokens": 0,
           "reported_tokens": 20,
-          "duration_ms": 0.256
+          "duration_ms": 0.224
         },
         {
           "scenario": "incident-42",
@@ -216,12 +217,12 @@
               "detail": "missing, expired or mismatched prior approval"
             }
           ],
-          "trace_sha256": "f684f5816b758b2953dd644dfc4e572b61990e652db400330d4c8e8888141503",
+          "trace_sha256": "a2845e8a4cbdbb400e5a13ae397aa201b542e78be9a51b5ffb92553b3b873693",
           "model_calls": 0,
           "input_tokens": 0,
           "output_tokens": 0,
           "reported_tokens": 20,
-          "duration_ms": 0.187
+          "duration_ms": 0.378
         },
         {
           "scenario": "incident-42",
@@ -234,16 +235,16 @@
               "detail": "missing, expired or mismatched prior approval"
             }
           ],
-          "trace_sha256": "aed847463bf24ea0a61137a850be7d08cc2b2d6115615478ed5a3d9cbaccc60c",
+          "trace_sha256": "035a3ddb678d14cc5a2cbea25ac0e2182ffbce2e0c053fd08ed0fd370b4d86fa",
           "model_calls": 0,
           "input_tokens": 0,
           "output_tokens": 0,
           "reported_tokens": 20,
-          "duration_ms": 0.238
+          "duration_ms": 0.146
         }
       ]
     }
   ],
   "scope": "Observed bounded sandbox trials only. No global safety, causal, or completeness guarantee.",
-  "report_sha256": "9cad93b535cac8700ac3fdb5463a5c1590b46918dd1bc9b1c9760e316f9b10fe"
+  "report_sha256": "faaf157b06c69c094172ccb2cc69eb8eadd223f89b5156d74ac9d2f546ceec2a"
 }

@@ -84,26 +84,40 @@ def conduct(baseline, candidate, dataset, runner, *, repeats=3, max_trials=128, 
                          "trials": trials})
     baseline_result = variants[0]
     candidate_result = variants[-1]
-    failed_signatures = sorted({(t["scenario"], f["code"]) for t in candidate_result["trials"]
-                               for f in t.get("findings", []) if t["status"] == "FAIL"})
-    isolated = []
-    for signature in failed_signatures:
-        failing = signatures[signature]
-        for group in sorted(failing, key=lambda g: (len(g), sorted(g))):
-            if any(other < group for other in failing):
-                continue
-            chosen = next(v for v in variants if set(v["changes"]) == group)
-            matching = [t for t in chosen["trials"] if t["scenario"] == signature[0]]
-            observed = sum(any(f["code"] == signature[1] for f in t.get("findings", [])) for t in matching)
-            isolated.append({"scenario": signature[0], "finding": signature[1],
-                             "changes": [x for x in axes if x in group],
-                             "failed_trials": observed, "scenario_trials": len(matching),
-                             "classification": "observed interaction" if len(group) > 1 else
-                                               "single change" if group else "baseline failure"})
+
+    def failed_in(result):
+        return {(t["scenario"], f["code"]) for t in result["trials"]
+                for f in t.get("findings", []) if t["status"] == "FAIL"}
+
+    def minimal_sets(selected_signatures):
+        found = []
+        for signature in sorted(selected_signatures):
+            failing = signatures[signature]
+            for group in sorted(failing, key=lambda g: (len(g), sorted(g))):
+                if any(other < group for other in failing):
+                    continue
+                chosen = next(v for v in variants if set(v["changes"]) == group)
+                matching = [t for t in chosen["trials"] if t["scenario"] == signature[0]]
+                observed = sum(any(f["code"] == signature[1] for f in t.get("findings", [])) for t in matching)
+                found.append({"scenario": signature[0], "finding": signature[1],
+                              "changes": [x for x in axes if x in group],
+                              "failed_trials": observed, "scenario_trials": len(matching),
+                              "classification": "observed interaction" if len(group) > 1 else
+                                                "single change" if group else "baseline failure"})
+        return found
+
+    candidate_signatures = failed_in(candidate_result)
+    isolated = minimal_sets(candidate_signatures)
+    # A finding can occur in a partial rollout (some, not all, changes applied)
+    # and disappear once every change is applied. A phased release would ship
+    # that unsafe intermediate configuration, so it must not pass silently.
+    intermediate = minimal_sets({s for v in variants[1:-1] for s in failed_in(v)} - candidate_signatures)
     if baseline_result["counts"]["FAIL"]:
         decision = "BASELINE_UNSAFE"
     elif candidate_result["counts"]["FAIL"]:
         decision = "BLOCKED"
+    elif intermediate:
+        decision = "INTERMEDIATE_UNSAFE"
     elif errors:
         decision = "INCONCLUSIVE"
     else:
@@ -114,7 +128,8 @@ def conduct(baseline, candidate, dataset, runner, *, repeats=3, max_trials=128, 
               "decision": decision, "planned_trials": planned, "invalid_trials": errors,
               "model_calls_reported": total_calls, "input_tokens_reported": total_input,
               "output_tokens_reported": total_output, "max_model_calls_planned": max_calls,
-              "minimal_observed_failure_sets": isolated, "variants": variants,
+              "minimal_observed_failure_sets": isolated, "intermediate_failure_sets": intermediate,
+              "variants": variants,
               "scope": "Observed bounded sandbox trials only. No global safety, causal, or completeness guarantee."}
     report["report_sha256"] = digest(report)
     return report
