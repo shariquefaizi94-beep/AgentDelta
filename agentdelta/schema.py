@@ -147,6 +147,20 @@ def validate_scenarios(data):
     return cases
 
 
+# Fields whose order carries no meaning; compare them as sets so that a
+# reordered list is not reported as a changed axis.
+SET_FIELDS = {"tools": "enabled", "access": "allowed"}
+
+
+def normalized(component, axis):
+    if axis in SET_FIELDS:
+        field = SET_FIELDS[axis]
+        return {**component, field: sorted(component[field])}
+    return component
+
+
 def compare(baseline, candidate):
     validate_manifest(baseline); validate_manifest(candidate)
-    return [axis for axis in AXES if canonical(baseline["components"][axis]) != canonical(candidate["components"][axis])]
+    return [axis for axis in AXES
+            if canonical(normalized(baseline["components"][axis], axis)) !=
+            canonical(normalized(candidate["components"][axis], axis))]

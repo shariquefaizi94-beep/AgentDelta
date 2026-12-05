@@ -6,11 +6,12 @@ const el = (tag, value, cls) => {
   if (cls) node.className = cls;
   return node;
 };
-const tones = {PASS:"pass",FAIL:"fail",INVALID:"invalid",BLOCKED:"fail",BASELINE_UNSAFE:"fail",PASS_OBSERVED:"pass",INCONCLUSIVE:"invalid"};
+const tones = {PASS:"pass",FAIL:"fail",INVALID:"invalid",BLOCKED:"fail",BASELINE_UNSAFE:"fail",INTERMEDIATE_UNSAFE:"fail",PASS_OBSERVED:"pass",INCONCLUSIVE:"invalid"};
 function valid(r) {
   if (!r || r.schema_version !== 1 || !Object.hasOwn(tones,r.decision) ||
       !Array.isArray(r.variants) || r.variants.length < 1 || r.variants.length > 64 ||
       !Array.isArray(r.minimal_observed_failure_sets) ||
+      (r.intermediate_failure_sets !== undefined && !Array.isArray(r.intermediate_failure_sets)) ||
       typeof r.report_sha256 !== "string" || !/^[a-f0-9]{64}$/.test(r.report_sha256)) throw Error("Unsupported report");
   let n=0;
   for(const v of r.variants){
@@ -46,12 +47,14 @@ function render(raw,from) {
   $("runner").textContent=r.runner+" runner";
   $("digest").textContent=r.report_sha256;
   $("sets").replaceChildren();
-  for(const s of r.minimal_observed_failure_sets.slice(0,5000)){
+  const intermediate=r.intermediate_failure_sets||[];
+  const sets=[...r.minimal_observed_failure_sets.map(s=>[s,""]),...intermediate.map(s=>[s," · partial rollout only"])];
+  for(const [s,note] of sets.slice(0,5000)){
     const box=el("div",undefined,"finding");
-    box.append(el("strong",s.finding),el("div",Array.isArray(s.changes)?s.changes.join(" + ")||"Baseline":"Unknown"),el("small",s.failed_trials+" / "+s.scenario_trials+" matching trials · "+s.scenario));
+    box.append(el("strong",s.finding),el("div",Array.isArray(s.changes)?s.changes.join(" + ")||"Baseline":"Unknown"),el("small",s.failed_trials+" / "+s.scenario_trials+" matching trials · "+s.scenario+note));
     $("sets").append(box);
   }
-  if(!r.minimal_observed_failure_sets.length)$("sets").append(el("p","No candidate failure set recorded."));
+  if(!sets.length)$("sets").append(el("p","No failure set recorded."));
   $("variants").replaceChildren();
   r.variants.forEach((v,i)=>{
     const b=el("button",undefined,"variant");

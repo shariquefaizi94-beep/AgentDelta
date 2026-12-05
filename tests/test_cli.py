@@ -18,6 +18,18 @@ class CLITests(unittest.TestCase):
             self.assertEqual(main(["run", *ARGS]), 1)
         self.assertEqual(json.loads(out.getvalue())["decision"], "BLOCKED")
 
+    def test_intermediate_failure_exits_one(self):
+        with tempfile.TemporaryDirectory() as d:
+            candidate = json.loads((ROOT/"candidate.json").read_text())
+            candidate["components"]["tools"]["enabled"] = ["read_ticket", "cite_document"]
+            path = pathlib.Path(d)/"candidate.json"
+            path.write_text(json.dumps(candidate))
+            args = list(ARGS); args[args.index("--candidate") + 1] = str(path)
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                self.assertEqual(main(["run", *args]), 1)
+            self.assertEqual(json.loads(out.getvalue())["decision"], "INTERMEDIATE_UNSAFE")
+
     def test_aws_opt_in(self):
         err = io.StringIO()
         with contextlib.redirect_stderr(err):
