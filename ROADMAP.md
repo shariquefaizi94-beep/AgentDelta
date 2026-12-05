@@ -1,5 +1,11 @@
 # Roadmap
 
+## v0.2.0 — release gates for partial rollouts
+
+- [x] Report findings seen only in partial combinations (`intermediate_failure_sets`) and block them with `INTERMEDIATE_UNSAFE` (exit 1)
+- [x] Compare tool and access lists as sets, so reordering is not a change
+- [x] Report explorer on GitHub Pages; AgentCore runtime image on GitHub Container Registry
+
 ## v0.1.0 — bounded change experiments
 
 - [x] Six-axis snapshots and exhaustive subset planner
@@ -12,7 +18,6 @@
 
 - [ ] Live isolated AWS smoke test and redacted benchmark evidence
 - [ ] Versioned corpus snapshots, broader scenario packs and independent quality evaluation
-- [ ] Optional release-gate policy for intermediate rollout states
 - [ ] Parallel execution with explicit per-account throttling
 - [ ] Cost estimates from current region/model prices and actual billing reconciliation
 - [ ] Comparative study of combinatorial testing methods vs full enumeration

@@ -3,9 +3,9 @@
 The GitHub Container Registry (GHCR) image packages the AgentDelta sandbox runtime (`python -m agentdelta.runtime`): the HTTP contract that AgentCore invokes. It runs the offline fixture by default and makes no AWS calls unless Bedrock mode is explicitly enabled.
 
 ```bash
-docker pull ghcr.io/shariquefaizi94-beep/agentdelta:0.1.0
+docker pull ghcr.io/shariquefaizi94-beep/agentdelta:0.2.0
 docker run --rm --read-only --cap-drop ALL --security-opt no-new-privileges \
-  -p 127.0.0.1:8080:8080 ghcr.io/shariquefaizi94-beep/agentdelta:0.1.0
+  -p 127.0.0.1:8080:8080 ghcr.io/shariquefaizi94-beep/agentdelta:0.2.0
 curl http://127.0.0.1:8080/ping
 ```
 
