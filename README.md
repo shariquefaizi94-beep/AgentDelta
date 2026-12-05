@@ -122,7 +122,7 @@ python -m unittest discover -v
 python scripts/build_demo.py
 ```
 
-[Report specification](docs/report-format.md) · [Threat model](docs/threat-model.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+[Report specification](docs/report-format.md) · [Container image](docs/container.md) · [Threat model](docs/threat-model.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
 ## Project background
 

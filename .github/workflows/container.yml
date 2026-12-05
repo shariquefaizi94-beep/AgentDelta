@@ -1,0 +1,84 @@
+name: Publish AgentCore runtime container
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: container-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main' || github.event_name == 'release'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/shariquefaizi94-beep/agentdelta
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Resolve version
+        run: |
+          set -euo pipefail
+          version="$(python3 -c 'import tomllib; print(tomllib.load(open("pyproject.toml","rb"))["project"]["version"])')"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Expected a stable X.Y.Z version"; exit 1; }
+          if [[ "${{ github.event_name }}" == "release" ]]; then
+            test "${{ github.event.release.tag_name }}" = "v$version" || { echo "Release tag does not match pyproject version"; exit 1; }
+          fi
+          printf 'VERSION=%s\nREVISION=%s\n' "$version" "$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+      - name: Build Linux amd64 image
+        run: |
+          docker build --pull --platform linux/amd64 --provenance=false --sbom=false \
+            --label "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" \
+            --label "org.opencontainers.image.description=AgentDelta sandbox runtime (offline fixture by default; Bedrock opt-in)" \
+            --label "org.opencontainers.image.licenses=MIT" \
+            --label "org.opencontainers.image.version=$VERSION" \
+            --label "org.opencontainers.image.revision=$REVISION" \
+            --tag "$IMAGE:$VERSION" .
+      - name: Test runtime contract before publishing
+        run: |
+          set -euo pipefail
+          docker run -d --name agentdelta --read-only --cap-drop ALL --security-opt no-new-privileges \
+            -p 127.0.0.1:8080:8080 "$IMAGE:$VERSION"
+          trap 'docker logs agentdelta || true; docker rm -f agentdelta >/dev/null 2>&1 || true' EXIT
+          for _ in $(seq 1 30); do curl -fsS http://127.0.0.1:8080/ping && break; sleep 1; done
+          test "$(curl -fsS http://127.0.0.1:8080/ping)" = '{"status":"Healthy"}'
+          test "$(docker inspect --format '{{.Config.User}}' "$IMAGE:$VERSION")" = app
+          python3 -c 'import json; s=json.load(open("examples/scenarios.json"))["scenarios"][0]; m=json.load(open("examples/candidate.json")); print(json.dumps({"manifest": m, "scenario": s}))' > payload.json
+          curl -fsS -H 'Content-Type: application/json' --data-binary @payload.json \
+            http://127.0.0.1:8080/invocations > response.json
+          python3 -c 'import json; r=json.load(open("response.json")); assert set(r)=={"trace","model_calls","input_tokens","output_tokens"}; assert "\"update_ticket\"" in r["trace"]; print("Fixture trial returned trace evidence")'
+          code="$(curl -s -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' -d '{}' http://127.0.0.1:8080/invocations)"
+          test "$code" = 400
+      - name: Publish image and verify registry pull
+        env:
+          GHCR_TOKEN: ${{ github.token }}
+          GHCR_USER: ${{ github.actor }}
+        run: |
+          set -euo pipefail
+          export DOCKER_CONFIG="$(mktemp -d)"
+          trap 'docker logout ghcr.io >/dev/null 2>&1 || true; rm -rf "$DOCKER_CONFIG"' EXIT
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
+          # Version tags are immutable: never overwrite one already published.
+          if docker manifest inspect "$IMAGE:$VERSION" > /dev/null 2>&1; then
+            echo "Version $VERSION already published; not overwriting it." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          docker push "$IMAGE:$VERSION"
+          docker image rm "$IMAGE:$VERSION"
+          docker pull "$IMAGE:$VERSION"
+          test "$(docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$IMAGE:$VERSION")" = "$REVISION"
+          digest="$(docker image inspect --format '{{index .RepoDigests 0}}' "$IMAGE:$VERSION")"
+          {
+            echo "## AgentDelta container published"
+            printf -- '- Image: `%s`\n- Digest: `%s`\n- Source revision: `%s`\n' "$IMAGE:$VERSION" "$digest" "$REVISION"
+            echo "New GHCR packages start private; make it public in the package settings if needed."
+          } >> "$GITHUB_STEP_SUMMARY"
