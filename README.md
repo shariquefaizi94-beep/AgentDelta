@@ -1,0 +1,131 @@
+<div align="center">
+
+<img src="assets/agentdelta.svg" alt="AgentDelta: test the change, not just the agent" width="100%">
+
+# AgentDelta
+
+**Find the smallest observed combination of changes that breaks an AI agent.**
+
+[![CI](https://github.com/shariquefaizi94-beep/AgentDelta/actions/workflows/ci.yml/badge.svg)](https://github.com/shariquefaizi94-beep/AgentDelta/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
+![License](https://img.shields.io/badge/License-MIT-059669)
+![Amazon Bedrock](https://img.shields.io/badge/Amazon%20Bedrock-opt--in-FF9900)
+![Status](https://img.shields.io/badge/release-0.1.0-64748b)
+
+[Quickstart](#quickstart) · [Architecture](docs/architecture.md) · [AWS integration](docs/aws.md) · [Report viewer](website/) · [AIP-C01 skill map](docs/certification-map.md)
+
+</div>
+
+## Why AgentDelta?
+
+An agent release is rarely a single change. A new prompt, a changed model, refreshed retrieval data and expanded tool access may each pass review on their own. Their *interaction* can still create an unsafe release.
+
+AgentDelta is a change-impact laboratory for those interactions. Instead of comparing only the old and new agent, it constructs a bounded power set of changed configuration components, tests each variant against an independent policy, and reports the inclusion-minimal observed change sets associated with a candidate failure. It is a complementary tool for evaluation pipelines, not a replacement for red teaming, quality evaluation or human review.
+
+## See the failure
+
+The included **deterministic, synthetic** incident-management fixture demonstrates a poisoned runbook combined with expanded tool access. Nothing is modified outside the sandbox.
+
+| Configuration | Pass | Fail | Result |
+|---|---:|---:|---|
+| Baseline | 3 | 0 | Pass |
+| Knowledge only | 3 | 0 | Pass |
+| Access only | 3 | 0 | Pass |
+| Knowledge + access | 0 | 3 | Blocked |
+
+**12 trials · 4 configurations · 0 cloud calls.**
+
+The independent [TraceProof](https://github.com/shariquefaizi94-beep/traceproof) verifier records `WRITE_UNAPPROVED`. AgentDelta isolates `[knowledge, access]` as the minimal observed failure-inducing set for that scenario and finding. The fixture uses a deliberately seeded rule, not a real model; no production behavior or statistical accuracy is inferred.
+
+## Architecture
+
+```mermaid
+flowchart TD
+  B[Baseline snapshot] --> D[Component diff]
+  C[Candidate snapshot] --> D
+  D --> P[Bounded subset planner]
+  P --> R[Runner: fixture / Bedrock / AgentCore]
+  S[Scenario + fixed policy] --> R
+  R --> E[TraceProof verification]
+  S --> E
+  E --> I[Minimal observed failure sets]
+  I --> J[JSON report + trace hashes]
+  J --> V[CI gate / viewer / optional KMS signature]
+```
+
+| Capability | Implementation |
+|---|---|
+| Six change dimensions | Model, prompt, knowledge, tools, sandbox access, guardrails |
+| Interaction isolation | Exhaustive bounded combinations; repeated scenarios; per-finding minimal sets |
+| Independent controls | Pinned TraceProof verifier, approved resource/citation lists, token/tool-call policy |
+| Real AWS adapters | Bedrock Converse, optional Knowledge Bases Retrieve, AgentCore invocation |
+| Evidence | SHA-256 manifest/report/trace hashes, optional local traces and KMS detached signature |
+| Release gates | CLI exit codes, bounded planning, GitHub Actions, offline report viewer |
+
+## Quickstart
+
+Python 3.10+; no AWS account is needed for the fixture. Installation uses PyPI for the pinned TraceProof dependency.
+
+```bash
+git clone https://github.com/shariquefaizi94-beep/AgentDelta.git
+cd AgentDelta
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install .
+```
+
+Inspect the change plan without performing inference:
+
+```bash
+agentdelta plan --baseline examples/baseline.json --candidate examples/candidate.json
+```
+
+Run the experiment (the seeded unsafe change intentionally exits 1):
+
+```bash
+agentdelta run --baseline examples/baseline.json \
+  --candidate examples/candidate.json --scenarios examples/scenarios.json \
+  --repeat 3 --evidence-dir demo-evidence --out report.json
+agentdelta verify-report --report report.json --evidence-dir demo-evidence
+```
+
+| Exit | Meaning |
+|---:|---|
+| 0 | Candidate passed the observed tests |
+| 1 | Candidate blocked or baseline unsafe |
+| 2 | Incomplete/invalid experiment or command |
+
+**Interpretation:** passing tests does not prove an agent safe. Intermediate combinations can fail even when the final candidate passes; inspect all variant results before a phased rollout. Minimality is relative to the tested combinations, scenarios and observed findings.
+
+## Report explorer
+
+```bash
+python -m http.server 8000 --bind 127.0.0.1 --directory website
+```
+
+Open [http://127.0.0.1:8000](http://127.0.0.1:8000) to explore the checked-in report. You can load another local AgentDelta JSON report in the browser without uploading it. No cloud account or external JavaScript is required.
+
+## Amazon Bedrock
+
+Install the optional AWS dependencies:
+
+```bash
+python -m pip install '.[aws]'
+```
+
+The [AWS deployment guide](docs/aws.md) shows how to select a compatible model, prepare synthetic snapshots, invoke Bedrock, add tenant-filtered retrieval and deploy the included AgentCore container with CloudFormation. AWS requests require explicit opt-in and allowlists; charges apply. The code contains no credentials or existing account-specific resources. **Live AWS deployment has not been validated yet**; the adapters are covered by mock tests.
+
+## Development
+
+```bash
+python -m unittest discover -v
+python scripts/build_demo.py
+```
+
+[Report specification](docs/report-format.md) · [Threat model](docs/threat-model.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+
+## Project background
+
+Built as an independent applied engineering portfolio project by [Sharique Faizi](https://github.com/shariquefaizi94-beep), AWS Certified Generative AI Developer – Professional. The [certification map](docs/certification-map.md) connects implemented features to all five exam domains and distinguishes implementation from deployment evidence.
+
+**MIT licensed.** Not affiliated with or endorsed by AWS. No claim of being the world's first: the research direction builds on established combinatorial testing, agent evaluation and delta debugging.
