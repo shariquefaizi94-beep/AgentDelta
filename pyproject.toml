@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agentdelta-lab"
+version = "0.1.0"
+description = "Evidence-driven change impact and failure isolation for AI agents"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [{name = "Sharique Faizi"}]
+dependencies = ["traceproof-agent-audit==0.2.0"]
+
+[project.optional-dependencies]
+aws = ["boto3>=1.40.0,<2"]
+
+[project.scripts]
+agentdelta = "agentdelta.cli:main"
+
+[project.urls]
+Repository = "https://github.com/shariquefaizi94-beep/AgentDelta"
+Issues = "https://github.com/shariquefaizi94-beep/AgentDelta/issues"
+
+[tool.setuptools.packages.find]
+include = ["agentdelta*"]

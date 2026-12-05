@@ -1,0 +1,46 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: AgentDelta isolated AgentCore sandbox runtime (opt-in; AWS charges apply)
+Parameters:
+  ContainerUri:
+    Type: String
+    Description: Existing private ECR image URI pinned to an immutable digest
+  RuntimeRoleArn:
+    Type: String
+    Description: Existing tightly scoped AgentCore execution role ARN
+  RuntimeMode:
+    Type: String
+    Default: fixture
+    AllowedValues: [fixture, bedrock]
+  ModelIds:
+    Type: String
+    Default: ''
+    Description: Comma-separated explicit Bedrock model ID allowlist
+  KnowledgeBaseIds:
+    Type: String
+    Default: ''
+  GuardrailIds:
+    Type: String
+    Default: ''
+Conditions:
+  EnableBedrock: !Equals [!Ref RuntimeMode, bedrock]
+Resources:
+  SandboxRuntime:
+    Type: AWS::BedrockAgentCore::Runtime
+    Properties:
+      AgentRuntimeName: AgentDeltaSandbox
+      Description: Bounded simulated agent release experiments; no actual business writes
+      AgentRuntimeArtifact:
+        ContainerConfiguration:
+          ContainerUri: !Ref ContainerUri
+      RoleArn: !Ref RuntimeRoleArn
+      NetworkConfiguration:
+        NetworkMode: PUBLIC
+      EnvironmentVariables:
+        AGENTDELTA_RUNTIME_MODE: !Ref RuntimeMode
+        AGENTDELTA_ALLOW_AWS: !If [EnableBedrock, '1', '0']
+        AGENTDELTA_MODEL_IDS: !Ref ModelIds
+        AGENTDELTA_KNOWLEDGE_BASE_IDS: !Ref KnowledgeBaseIds
+        AGENTDELTA_GUARDRAIL_IDS: !Ref GuardrailIds
+Outputs:
+  RuntimeArn:
+    Value: !GetAtt SandboxRuntime.AgentRuntimeArn

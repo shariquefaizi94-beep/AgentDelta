@@ -1,0 +1,36 @@
+name: CI
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ['3.10', '3.12']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: python -m pip install '.[aws]' build twine
+      - run: python -m unittest discover -v
+      - name: Verify checked-in demo
+        run: agentdelta verify-report --report website/report.json
+      - name: Capture reproducible interaction failure
+        run: |
+          set +e
+          agentdelta run --baseline examples/baseline.json --candidate examples/candidate.json --scenarios examples/scenarios.json --out report.json --evidence-dir audit-evidence
+          code=$?
+          set -e
+          test "$code" -eq 1
+          agentdelta verify-report --report report.json --evidence-dir audit-evidence
+          python -c 'import json; r=json.load(open("report.json")); assert r["decision"]=="BLOCKED" and r["planned_trials"]==12 and r["minimal_observed_failure_sets"][0]["changes"]==["knowledge","access"]'
+      - run: python -m build && python -m twine check dist/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: synthetic-report-${{ matrix.python-version }}
+          path: report.json

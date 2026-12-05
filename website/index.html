@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="AgentDelta synthetic change-impact report explorer.">
+<title>AgentDelta | Release evidence explorer</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="app.js"></script>
+</head>
+<body>
+<header><div class="shell top"><a class="brand" href="./"><span class="mark">Δ</span> AgentDelta <span class="version">v0.1</span></a><a class="repo" href="https://github.com/shariquefaizi94-beep/AgentDelta">GitHub ↗</a></div></header>
+<main class="shell">
+<section class="hero"><div><div class="eyebrow">AGENT RELEASE LAB / EVIDENCE EXPLORER</div><h1>Test the change,<br>not just the agent.</h1><p>Discover which combinations of agent configuration changes are associated with observed safety failures.</p></div><div class="file-controls"><label class="button" for="file">Load local JSON report</label><input id="file" type="file" accept=".json,application/json"><button id="reset" type="button">Reset demo</button><small>Files stay in your browser.</small></div></section>
+<p id="status" class="notice" role="status">Loading the synthetic sample…</p>
+<div id="report" hidden>
+<section class="metrics" aria-label="Experiment overview">
+<div class="metric"><span>Decision</span><strong id="decision"></strong></div><div class="metric"><span>Configurations</span><strong id="configs"></strong></div><div class="metric"><span>Trials planned</span><strong id="trials"></strong></div><div class="metric"><span>Reported model calls</span><strong id="calls"></strong></div>
+</section>
+<section class="panel isolation"><div class="heading"><div><div class="eyebrow">01 / ISOLATION</div><h2>Observed failure sets</h2></div><span id="runner" class="chip"></span></div><div id="sets"></div><p class="subtle">Inclusion-minimal among observed failures, not proof of causation or global safety.</p></section>
+<div class="split">
+<section class="panel"><div class="heading"><div><div class="eyebrow">02 / CONFIGURATIONS</div><h2>Change matrix</h2></div></div><div id="variants" class="variants"></div><p class="subtle">Select a configuration to inspect its recorded trials.</p></section>
+<section class="panel"><div class="eyebrow">03 / EVIDENCE</div><h2 id="detail-heading">Trial details</h2><div id="details" aria-live="polite"></div></section>
+</div>
+<section class="panel"><div class="eyebrow">04 / INTEGRITY</div><h2>Report fingerprint</h2><code id="digest"></code><p class="subtle">Viewer displays the supplied report. Verify hashes and optional signature with the AgentDelta CLI before trusting it. Usage is reported by completed adapters, not billing data.</p></section>
+</div>
+</main>
+<footer class="shell">AgentDelta · MIT · Sharique Faizi · Independent open-source applied AI engineering project.</footer>
+</body></html>
