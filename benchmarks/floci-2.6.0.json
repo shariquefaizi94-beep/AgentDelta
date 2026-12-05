@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "environment": "Floci local AWS emulator",
+  "floci_version": "2.6.0",
+  "model": "deterministic synthetic fixture (not an LLM)",
+  "cloud_calls": 0,
+  "trial_count": 12,
+  "configurations": 4,
+  "reported_model_calls": 15,
+  "observed_local_trial_ms": {
+    "min": 1.781,
+    "median": 1.9605000000000001,
+    "max": 8.413
+  },
+  "checks": {
+    "bedrock_proxy_interaction": "PASS",
+    "kms_sign_verify": "PASS",
+    "tampered_report_rejected": "PASS",
+    "s3_roundtrip": "PASS",
+    "agentcore_registry_and_canned_invocation": "PASS",
+    "agentcore_canned_trace_rejected": "PASS"
+  },
+  "report_sha256": "9d674fbfad26960ab4bdf7f1a14f19a8830334f956061d044e088ecd68d681e1",
+  "limitations": "Measured CI-local emulator latency, not production AWS latency. Token usage is synthetic. AgentCore is a stub; Bedrock Knowledge Bases Retrieve was not exercised.",
+  "source": {
+    "workflow_run_id": 47514361580,
+    "workflow_run_url": "https://github.com/shariquefaizi94-beep/AgentDelta/actions/runs/47514361580",
+    "head_sha": "bf6511491d0061af5a3bca3f73f30d1c9af4589b",
+    "artifact_id": 15930327718,
+    "executed_at_utc": "2026-12-05T11:25:23Z"
+  }
+}

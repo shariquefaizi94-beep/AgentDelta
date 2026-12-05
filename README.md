@@ -119,6 +119,8 @@ docker compose -f infra/floci/compose.yaml down
 
 [Floci lab guide](docs/floci.md) · [Integration workflow and evidence](https://github.com/shariquefaizi94-beep/AgentDelta/actions/workflows/floci.yml)
 
+**Verified Floci benchmark (5 December 2026):** 12 trials, 15 emulated Converse calls, all 6 integration checks passed, zero real AWS calls. Median local trial time: 1.96 ms (deterministic fixture; not production inference latency). [Measured summary](benchmarks/floci-2.6.0.json) · [Successful CI run and artifacts](https://github.com/shariquefaizi94-beep/AgentDelta/actions/runs/47514361580)
+
 The Floci path is explicitly emulated; it does not validate live AWS inference, Knowledge Bases or actual AgentCore execution.
 
 ## Amazon Bedrock
