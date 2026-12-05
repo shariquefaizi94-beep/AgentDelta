@@ -30,5 +30,5 @@ services:
       FLOCI_SERVICES_BEDROCK_AGENT_CORE_VALIDATE_RUNTIME_EXISTS: "true"
 networks:
   lab:
-    # Block Internet access from both the emulator and model fixture.
-    internal: true
+    # The host runner reaches Floci via its loopback-only published port.
+    driver: bridge

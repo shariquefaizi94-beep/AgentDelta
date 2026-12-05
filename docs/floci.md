@@ -25,7 +25,7 @@ python scripts/floci_check.py
 docker compose -f infra/floci/compose.yaml down
 ```
 
-Use only this isolated, disposable lab at `127.0.0.1:4566`. The two containers share an internal Docker network; the model fixture is not published. The check creates temporary emulated resources, uses hardcoded dummy credentials and an explicit loopback endpoint, and disables environment proxies. It does not need real credentials or an external model provider. Do not point it at a shared emulator. Tear the lab down when finished.
+Use only this isolated, disposable lab at `127.0.0.1:4566`. The two containers share a dedicated Docker bridge; only the emulator port is published, to loopback. The model fixture is not published. Neither container receives AWS credentials or a Docker socket. The bridge is not an outbound firewall. The check creates temporary emulated resources, uses hardcoded dummy credentials and an explicit loopback endpoint, and disables environment proxies. It does not need real credentials or an external model provider. Do not point it at a shared emulator. Tear the lab down when finished.
 
 ## What the integration validates
 
