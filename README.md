@@ -13,7 +13,7 @@
 ![Status](https://img.shields.io/badge/release-0.2.0-64748b)
 [![Floci integration](https://github.com/shariquefaizi94-beep/AgentDelta/actions/workflows/floci.yml/badge.svg)](https://github.com/shariquefaizi94-beep/AgentDelta/actions/workflows/floci.yml)
 
-[Quickstart](#quickstart) · [Architecture](docs/architecture.md) · [AWS integration](docs/aws.md) · [Report viewer](website/) · [AIP-C01 skill map](docs/certification-map.md)
+[Quickstart](#quickstart) · [**Live report explorer**](https://shariquefaizi94-beep.github.io/AgentDelta/) · [Architecture](docs/architecture.md) · [AWS integration](docs/aws.md) · [Container image](docs/container.md) · [AIP-C01 skill map](docs/certification-map.md)
 
 </div>
 
@@ -21,7 +21,7 @@
 
 An agent release is rarely a single change. A new prompt, a changed model, refreshed retrieval data and expanded tool access may each pass review on their own. Their *interaction* can still create an unsafe release.
 
-AgentDelta is a change-impact laboratory for those interactions. Instead of comparing only the old and new agent, it constructs a bounded power set of changed configuration components, tests each variant against an independent policy, and reports the inclusion-minimal observed change sets associated with a candidate failure. It is a complementary tool for evaluation pipelines, not a replacement for red teaming, quality evaluation or human review.
+AgentDelta is a change-impact laboratory for those interactions. Instead of comparing only the old and new agent, it constructs a bounded power set of changed configuration components, tests each variant against an independent policy, and reports the inclusion-minimal observed change sets associated with a candidate failure. It also blocks releases where a *partial* rollout (some changes applied, not all) fails, even if the full candidate passes. It is a complementary tool for evaluation pipelines, not a replacement for red teaming, quality evaluation or human review.
 
 ## See the failure
 
@@ -50,18 +50,22 @@ flowchart TD
   R --> E[TraceProof verification]
   S --> E
   E --> I[Minimal observed failure sets]
+  E --> T[Partial-rollout failure sets]
   I --> J[JSON report + trace hashes]
+  T --> J
   J --> V[CI gate / viewer / optional KMS signature]
 ```
 
 | Capability | Implementation |
 |---|---|
 | Six change dimensions | Model, prompt, knowledge, tools, sandbox access, guardrails |
-| Interaction isolation | Exhaustive bounded combinations; repeated scenarios; per-finding minimal sets |
+| Interaction isolation | Exhaustive bounded combinations; repeated scenarios; per-finding minimal sets; order-insensitive tool and access lists |
+| Partial-rollout gate | Findings seen only in intermediate combinations reported separately and blocked as `INTERMEDIATE_UNSAFE` |
 | Independent controls | Pinned TraceProof verifier, approved resource/citation lists, token/tool-call policy |
 | Real AWS adapters | Bedrock Converse, optional Knowledge Bases Retrieve, AgentCore invocation |
 | Evidence | SHA-256 manifest/report/trace hashes, optional local traces and KMS detached signature |
-| Release gates | CLI exit codes, bounded planning, GitHub Actions, offline report viewer |
+| Release gates | CLI exit codes, bounded planning, GitHub Actions, [hosted](https://shariquefaizi94-beep.github.io/AgentDelta/) and offline report viewer |
+| Packaging | Non-root AgentCore runtime image on GitHub Container Registry, tested before every publish |
 
 ## Quickstart
 
@@ -100,11 +104,25 @@ agentdelta verify-report --report report.json --evidence-dir demo-evidence
 
 ## Report explorer
 
+Open the [live report explorer](https://shariquefaizi94-beep.github.io/AgentDelta/) to browse the demo report, or load your own AgentDelta JSON report from disk. Files are read in the browser and never uploaded. To run it locally instead:
+
 ```bash
 python -m http.server 8000 --bind 127.0.0.1 --directory website
 ```
 
-Open [http://127.0.0.1:8000](http://127.0.0.1:8000) to explore the checked-in report. You can load another local AgentDelta JSON report in the browser without uploading it. No cloud account or external JavaScript is required.
+Then open [http://127.0.0.1:8000](http://127.0.0.1:8000). No cloud account or external JavaScript is required.
+
+## Container image
+
+The AgentCore sandbox runtime is published to GitHub Container Registry. It runs the offline fixture by default and makes no AWS calls unless Bedrock mode is explicitly enabled.
+
+```bash
+docker run --rm --read-only --cap-drop ALL --security-opt no-new-privileges \
+  -p 127.0.0.1:8080:8080 ghcr.io/shariquefaizi94-beep/agentdelta:0.2.0
+curl http://127.0.0.1:8080/ping
+```
+
+Keep the port on loopback: the service has no authentication of its own. See the [container guide](docs/container.md) for the request format and how to pin the image in your own ECR repository.
 
 ## Free local AWS integration with Floci
 
@@ -140,7 +158,7 @@ python -m unittest discover -v
 python scripts/build_demo.py
 ```
 
-[Report specification](docs/report-format.md) · [Container image](docs/container.md) · [Threat model](docs/threat-model.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+[Report specification](docs/report-format.md) · [Threat model](docs/threat-model.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
 ## Project background
 
