@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Ask a question or share an idea
+    url: https://github.com/shariquefaizi94-beep/AgentDelta/discussions
+    about: Questions, ideas and show-and-tell belong in Discussions
+  - name: Report a security problem privately
+    url: https://github.com/shariquefaizi94-beep/AgentDelta/security/advisories/new
+    about: Please do not open a public issue for vulnerabilities

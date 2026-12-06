@@ -1,0 +1,34 @@
+name: Bug report
+description: Report a wrong result, a crash or a confusing message in AgentDelta
+title: "[Bug] "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for taking the time to report this. Please use synthetic or redacted data only.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      description: The smallest command, input or file that shows the problem.
+      render: shell
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      description: OS, language versions and how you installed it.
+      placeholder: Ubuntu 24.04, Python 3.12, Java 21
+  - type: textarea
+    id: logs
+    attributes:
+      label: Output or logs
+      render: text
