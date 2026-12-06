@@ -12,6 +12,7 @@
 ![Amazon Bedrock](https://img.shields.io/badge/Amazon%20Bedrock-opt--in-FF9900)
 ![Status](https://img.shields.io/badge/release-0.2.0-64748b)
 [![Floci integration](https://github.com/shariquefaizi94-beep/AgentDelta/actions/workflows/floci.yml/badge.svg)](https://github.com/shariquefaizi94-beep/AgentDelta/actions/workflows/floci.yml)
+[![Stars](https://img.shields.io/github/stars/shariquefaizi94-beep/AgentDelta?style=social)](https://github.com/shariquefaizi94-beep/AgentDelta/stargazers)
 
 [Quickstart](#quickstart) · [**Live report explorer**](https://shariquefaizi94-beep.github.io/AgentDelta/) · [Architecture](docs/architecture.md) · [AWS integration](docs/aws.md) · [Container image](docs/container.md) · [AIP-C01 skill map](docs/certification-map.md)
 
@@ -22,6 +23,10 @@
 An agent release is rarely a single change. A new prompt, a changed model, refreshed retrieval data and expanded tool access may each pass review on their own. Their *interaction* can still create an unsafe release.
 
 AgentDelta is a change-impact laboratory for those interactions. Instead of comparing only the old and new agent, it constructs a bounded power set of changed configuration components, tests each variant against an independent policy, and reports the inclusion-minimal observed change sets associated with a candidate failure. It also blocks releases where a *partial* rollout (some changes applied, not all) fails, even if the full candidate passes. It is a complementary tool for evaluation pipelines, not a replacement for red teaming, quality evaluation or human review.
+
+> [!TIP]
+> If AgentDelta is useful or interesting to you, **[give it a ⭐](https://github.com/shariquefaizi94-beep/AgentDelta/stargazers)** — it helps other engineers find it.
+
 
 ## Evidence-backed evaluation (unreleased on main)
 
@@ -48,6 +53,20 @@ The independent [TraceProof](https://github.com/shariquefaizi94-beep/traceproof)
 
 ## Architecture
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/diagrams/architecture-dark.svg">
+    <img src="assets/diagrams/architecture-light.svg" alt="AgentDelta architecture: baseline and candidate snapshots feed a component diff; the bounded subset planner creates every combination of changed axes; the runner executes each variant against scenarios with a fixed policy, optionally on Amazon Bedrock or AgentCore; TraceProof verifies each trace; failure isolation reports minimal and partial-rollout failure sets; the report drives the CI release gate and can be KMS-signed" width="680">
+  </picture>
+</p>
+
+Every combination of changed components is run against the same scenarios and audited by TraceProof; the report names the smallest change sets that cause each failure and blocks unsafe partial rollouts.
+
+<sub>Diagram made with [Archify](https://github.com/tt-a1i/archify); every component is traced to the source lines that implement it in [`assets/diagrams/architecture.archify.json`](assets/diagrams/architecture.archify.json).</sub>
+
+<details>
+<summary>Text version</summary>
+
 ```mermaid
 flowchart TD
   B[Baseline snapshot] --> D[Component diff]
@@ -63,6 +82,8 @@ flowchart TD
   T --> J
   J --> V[CI gate / viewer / optional KMS signature]
 ```
+
+</details>
 
 | Capability | Implementation |
 |---|---|
