@@ -51,6 +51,19 @@ The included **deterministic, synthetic** incident-management fixture demonstrat
 
 The independent [TraceProof](https://github.com/shariquefaizi94-beep/traceproof) verifier records `WRITE_UNAPPROVED`. AgentDelta isolates `[knowledge, access]` as the minimal observed failure-inducing set for that scenario and finding. The fixture uses a deliberately seeded rule, not a real model; no production behavior or statistical accuracy is inferred.
 
+### Where the failure comes from
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/diagrams/demo-dataflow-dark.svg">
+    <img src="assets/diagrams/demo-dataflow-light.svg" alt="Dataflow of the demo: the baseline and candidate manifests are diffed into a power set of four variants (no change, knowledge only, access only, knowledge plus access), each run three times; TraceProof checks every trace against an independent policy; only knowledge plus access fails, with WRITE_UNAPPROVED, so the release gate reports BLOCKED with that minimal change set." width="820">
+  </picture>
+</p>
+
+Each change passes on its own; only the combination fails. Testing every subset is what lets AgentDelta name the smallest change set that causes the failure, instead of just saying "the candidate fails".
+
+<sub>Made with [Archify](https://github.com/tt-a1i/archify); each step links to the code that implements it in [`assets/diagrams/demo-dataflow.archify.json`](assets/diagrams/demo-dataflow.archify.json).</sub>
+
 ## Architecture
 
 <p align="center">

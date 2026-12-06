@@ -1,0 +1,289 @@
+{
+ "schema_version": 1,
+ "diagram_type": "dataflow",
+ "meta": {
+  "title": "AgentDelta \u2014 how the demo release gets blocked",
+  "output": "agentdelta-demo-dataflow.html",
+  "quality_profile": "showcase",
+  "locale": "en",
+  "repository": {
+   "url": "https://github.com/shariquefaizi94-beep/AgentDelta",
+   "provider": "github",
+   "link_mode": "web",
+   "revision": "cdf124adb9708a0662e55412434e2f282c279981"
+  },
+  "legend": {
+   "entries": {
+    "emphasis": {
+     "label": "Path of the failing change"
+    },
+    "security": {
+     "label": "Policy finding"
+    },
+    "default": {
+     "label": "Data flow"
+    },
+    "database": {
+     "label": "Config snapshot"
+    }
+   }
+  }
+ },
+ "stages": [
+  {
+   "label": "Snapshots"
+  },
+  {
+   "label": "Plan"
+  },
+  {
+   "label": "Variants \u00d7 3 trials"
+  },
+  {
+   "label": "Verify"
+  },
+  {
+   "label": "Release gate"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "base",
+   "type": "database",
+   "label": "Baseline",
+   "sublabel": "baseline.json",
+   "stage": 0,
+   "row": 0,
+   "sources": [
+    {
+     "path": "examples/baseline.json",
+     "line": 1,
+     "label": "baseline manifest"
+    }
+   ]
+  },
+  {
+   "id": "cand",
+   "type": "database",
+   "label": "Candidate",
+   "sublabel": "new docs + access",
+   "stage": 0,
+   "row": 2,
+   "sources": [
+    {
+     "path": "examples/candidate.json",
+     "line": 1,
+     "label": "candidate manifest"
+    }
+   ]
+  },
+  {
+   "id": "plan",
+   "type": "backend",
+   "label": "Diff + power set",
+   "sublabel": "2\u207f variants, budget",
+   "stage": 1,
+   "row": 1,
+   "sources": [
+    {
+     "path": "agentdelta/engine.py",
+     "line": 31,
+     "end_line": 36,
+     "label": "diff + budget"
+    },
+    {
+     "path": "agentdelta/engine.py",
+     "line": 16,
+     "end_line": 25,
+     "label": "subsets()"
+    }
+   ]
+  },
+  {
+   "id": "v0",
+   "type": "backend",
+   "label": "Baseline",
+   "sublabel": "no change",
+   "tag": "3 / 3 pass",
+   "stage": 2,
+   "row": 0,
+   "sources": [
+    {
+     "path": "agentdelta/engine.py",
+     "line": 44,
+     "end_line": 52,
+     "label": "run every variant"
+    }
+   ]
+  },
+  {
+   "id": "v1",
+   "type": "backend",
+   "label": "Knowledge only",
+   "tag": "3 / 3 pass",
+   "stage": 2,
+   "row": 1,
+   "sources": [
+    {
+     "path": "agentdelta/engine.py",
+     "line": 44,
+     "end_line": 52,
+     "label": "run every variant"
+    }
+   ]
+  },
+  {
+   "id": "v2",
+   "type": "backend",
+   "label": "Access only",
+   "tag": "3 / 3 pass",
+   "stage": 2,
+   "row": 2,
+   "sources": [
+    {
+     "path": "agentdelta/engine.py",
+     "line": 44,
+     "end_line": 52,
+     "label": "run every variant"
+    }
+   ]
+  },
+  {
+   "id": "v3",
+   "type": "security",
+   "label": "Knowledge + access",
+   "tag": "0 / 3 pass",
+   "stage": 2,
+   "row": 3,
+   "sources": [
+    {
+     "path": "agentdelta/runners.py",
+     "line": 43,
+     "end_line": 46,
+     "label": "seeded interaction"
+    }
+   ]
+  },
+  {
+   "id": "tp",
+   "type": "security",
+   "label": "TraceProof",
+   "sublabel": "independent policy",
+   "stage": 3,
+   "row": 2,
+   "sources": [
+    {
+     "path": "agentdelta/engine.py",
+     "line": 61,
+     "label": "verify(policy, trace)"
+    }
+   ]
+  },
+  {
+   "id": "gate",
+   "type": "security",
+   "label": "BLOCKED",
+   "sublabel": "minimal set: knowledge + access",
+   "stage": 4,
+   "row": 2,
+   "sources": [
+    {
+     "path": "agentdelta/engine.py",
+     "line": 109,
+     "end_line": 124,
+     "label": "isolate + decide"
+    }
+   ]
+  }
+ ],
+ "flows": [
+  {
+   "id": "f1",
+   "from": "base",
+   "to": "plan",
+   "label": "manifest"
+  },
+  {
+   "id": "f2",
+   "from": "cand",
+   "to": "plan",
+   "label": "manifest",
+   "variant": "emphasis"
+  },
+  {
+   "id": "f3",
+   "from": "plan",
+   "to": "v0",
+   "label": "{ }"
+  },
+  {
+   "id": "f4",
+   "from": "plan",
+   "to": "v1",
+   "label": "{knowledge}"
+  },
+  {
+   "id": "f5",
+   "from": "plan",
+   "to": "v2",
+   "label": "{access}"
+  },
+  {
+   "id": "f6",
+   "from": "plan",
+   "to": "v3",
+   "label": "{both}",
+   "variant": "emphasis"
+  },
+  {
+   "id": "f7",
+   "from": "v0",
+   "to": "tp",
+   "label": "traces"
+  },
+  {
+   "id": "f8",
+   "from": "v1",
+   "to": "tp",
+   "label": "traces"
+  },
+  {
+   "id": "f9",
+   "from": "v2",
+   "to": "tp",
+   "label": "traces"
+  },
+  {
+   "id": "f10",
+   "from": "v3",
+   "to": "tp",
+   "label": "traces",
+   "variant": "emphasis"
+  },
+  {
+   "id": "f11",
+   "from": "tp",
+   "to": "gate",
+   "label": "WRITE_UNAPPROVED",
+   "variant": "security"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "emerald",
+   "title": "Every combination runs",
+   "items": [
+    "No sampling: 4 variants \u00d7 3 repeats = 12 trials",
+    "Over budget is rejected before anything runs"
+   ]
+  },
+  {
+   "dot": "rose",
+   "title": "Decision order",
+   "items": [
+    "BASELINE_UNSAFE, BLOCKED, INTERMEDIATE_UNSAFE",
+    "then INCONCLUSIVE, else PASS_OBSERVED"
+   ]
+  }
+ ]
+}
