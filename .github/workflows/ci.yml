@@ -42,6 +42,17 @@ jobs:
           agentdelta evaluate --baseline examples/baseline.json --candidate examples/baseline.json --scenarios examples/scenarios.json --expectations examples/evaluation.json --report control-report.json --evidence-dir control-evidence --format prometheus > control.prom
           grep '^agentdelta_evaluation_promote 1$' control.prom
       - run: python -m build && python -m twine check dist/*
+      - name: Check out pinned companion TraceProof source
+        if: matrix.python-version == '3.12'
+        uses: actions/checkout@v4
+        with:
+          repository: shariquefaizi94-beep/traceproof
+          ref: 0e9e4fc0937f6477d78356d388624a45a68f5f2f
+          path: paired-traceproof
+          persist-credentials: false
+      - name: Run paired security and quality contract
+        if: matrix.python-version == '3.12'
+        run: PYTHONPATH=.:paired-traceproof python scripts/verify_paired_projects.py
       - uses: actions/upload-artifact@v4
         with:
           name: synthetic-report-${{ matrix.python-version }}

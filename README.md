@@ -29,7 +29,7 @@ A policy-compliant agent can still regress in quality. The new `agentdelta evalu
 
 **Reproducible quality-only regression:** the original safety gate passes all six observations (3 baseline + 3 candidate). The independent quality gate blocks because the candidate removed the required ticket-read tool (3/3 → 0/3).
 
-[Quality gate quickstart and expectations schema](docs/evaluation.md) · [TraceProof authenticated evidence](https://github.com/shariquefaizi94-beep/traceproof/blob/main/docs/production-evidence.md)
+[Quality gate quickstart, expectations schema and paired-project contract test](docs/evaluation.md) · [TraceProof authenticated evidence](https://github.com/shariquefaizi94-beep/traceproof/blob/main/docs/production-evidence.md)
 
 ## See the failure
 

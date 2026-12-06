@@ -84,3 +84,21 @@ are runner-reported. Required tool events represent attempted actions, not
 successful external effects; citations prove references, not answer correctness.
 Semantic correctness, groundedness, live AWS smoke tests, and robust sampling
 remain necessary for real deployment.
+
+## Paired-project contract test
+
+CI additionally checks out a pinned TraceProof source commit, issues an
+ephemeral key in memory, captures run context in the synthetic runner, authenticates
+all six traces, rejects a one-byte change to each, and confirms the quality gate
+still blocks. Run the same demonstration from the AgentDelta checkout:
+
+```bash
+git clone https://github.com/shariquefaizi94-beep/traceproof.git ../traceproof-paired
+git -C ../traceproof-paired checkout 0e9e4fc0937f6477d78356d388624a45a68f5f2f
+PYTHONPATH=.:../traceproof-paired python scripts/verify_paired_projects.py
+```
+
+The key and trusted capture context are intentionally ephemeral in this
+single-process synthetic test. A real distributed deployment requires separate
+trusted issuer/consumer processes, secure key distribution, and durable replay
+state. No raw traces or keys are uploaded by the contract test.
