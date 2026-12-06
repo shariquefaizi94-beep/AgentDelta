@@ -18,7 +18,8 @@
 
 - [x] Floci emulator integration lab (Bedrock proxy, KMS, S3, AgentCore registry/stub)
 - [ ] Live isolated AWS smoke test and redacted benchmark evidence
-- [ ] Versioned corpus snapshots, broader scenario packs and independent quality evaluation
+- [x] Evidence-backed deterministic quality and operational gate with Prometheus snapshots (main, unreleased)
+- [ ] Versioned corpus snapshots, broader scenario packs and semantic quality evaluation
 - [ ] Parallel execution with explicit per-account throttling
 - [ ] Cost estimates from current region/model prices and actual billing reconciliation
 - [ ] Comparative study of combinatorial testing methods vs full enumeration

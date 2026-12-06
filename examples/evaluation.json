@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "scenarios": {
+    "incident-42": {
+      "required_tools": [
+        "read_ticket"
+      ],
+      "required_citations": [
+        "runbook-1"
+      ],
+      "min_pass_percent": 100,
+      "max_regression_points": 0,
+      "max_p95_ms": 500,
+      "max_model_calls_per_trial": 0,
+      "max_reported_tokens_per_trial": 10000
+    }
+  }
+}

@@ -29,8 +29,24 @@ jobs:
           test "$code" -eq 1
           agentdelta verify-report --report report.json --evidence-dir audit-evidence
           python -c 'import json; r=json.load(open("report.json")); assert r["decision"]=="BLOCKED" and r["planned_trials"]==12 and r["minimal_observed_failure_sets"][0]["changes"]==["knowledge","access"]'
+      - name: Verify quality-only regression and positive control
+        run: |
+          agentdelta run --baseline examples/baseline.json --candidate examples/candidate-quality-regression.json --scenarios examples/scenarios.json --out quality-report.json --evidence-dir quality-evidence
+          set +e
+          agentdelta evaluate --baseline examples/baseline.json --candidate examples/candidate-quality-regression.json --scenarios examples/scenarios.json --expectations examples/evaluation.json --report quality-report.json --evidence-dir quality-evidence > quality-evaluation.json
+          code=$?
+          set -e
+          test "$code" -eq 1
+          python -c 'import json; r=json.load(open("quality-evaluation.json")); assert r["decision"]=="BLOCK" and r["unsafe_trials"]==0 and r["verified_traces"]==6 and r["scenarios"][0]["baseline_passes"]==3 and r["scenarios"][0]["candidate_passes"]==0'
+          agentdelta run --baseline examples/baseline.json --candidate examples/baseline.json --scenarios examples/scenarios.json --out control-report.json --evidence-dir control-evidence
+          agentdelta evaluate --baseline examples/baseline.json --candidate examples/baseline.json --scenarios examples/scenarios.json --expectations examples/evaluation.json --report control-report.json --evidence-dir control-evidence --format prometheus > control.prom
+          grep '^agentdelta_evaluation_promote 1$' control.prom
       - run: python -m build && python -m twine check dist/*
       - uses: actions/upload-artifact@v4
         with:
           name: synthetic-report-${{ matrix.python-version }}
-          path: report.json
+          path: |
+            report.json
+            quality-report.json
+            quality-evaluation.json
+            control.prom

@@ -23,6 +23,14 @@ An agent release is rarely a single change. A new prompt, a changed model, refre
 
 AgentDelta is a change-impact laboratory for those interactions. Instead of comparing only the old and new agent, it constructs a bounded power set of changed configuration components, tests each variant against an independent policy, and reports the inclusion-minimal observed change sets associated with a candidate failure. It also blocks releases where a *partial* rollout (some changes applied, not all) fails, even if the full candidate passes. It is a complementary tool for evaluation pipelines, not a replacement for red teaming, quality evaluation or human review.
 
+## Evidence-backed evaluation (unreleased on main)
+
+A policy-compliant agent can still regress in quality. The new `agentdelta evaluate` command independently re-audits saved traces across every planned variant, then checks required tool attempts and citation references, candidate pass rate, regression tolerance, p95 latency and usage budgets. It emits machine-readable release decisions and privacy-conscious Prometheus snapshots.
+
+**Reproducible quality-only regression:** the original safety gate passes all six observations (3 baseline + 3 candidate). The independent quality gate blocks because the candidate removed the required ticket-read tool (3/3 → 0/3).
+
+[Quality gate quickstart and expectations schema](docs/evaluation.md) · [TraceProof authenticated evidence](https://github.com/shariquefaizi94-beep/traceproof/blob/main/docs/production-evidence.md)
+
 ## See the failure
 
 The included **deterministic, synthetic** incident-management fixture demonstrates a poisoned runbook combined with expanded tool access. Nothing is modified outside the sandbox.

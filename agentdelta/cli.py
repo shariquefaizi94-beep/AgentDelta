@@ -8,6 +8,7 @@ from pathlib import Path
 
 from .aws import AgentCoreRunner, BedrockRunner
 from .engine import conduct
+from .evaluation import evaluate, metrics
 from .evidence import check_report, check_evidence, sign, verify_signature, MAX_REPORT_BYTES
 from .runners import FixtureRunner, RunnerError
 from .schema import InputError, compare, digest, read_json
@@ -47,6 +48,10 @@ def parser():
     check = sub.add_parser("verify-report")
     check.add_argument("--report", required=True)
     check.add_argument("--evidence-dir")
+    quality = sub.add_parser("evaluate", help="Independently re-audit saved evidence and gate quality")
+    for name in ("report", "evidence-dir", "baseline", "candidate", "scenarios", "expectations"):
+        quality.add_argument("--" + name, required=True)
+    quality.add_argument("--format", choices=("json", "prometheus"), default="json")
     for name in ("sign-report", "verify-signature"):
         q = sub.add_parser(name)
         q.add_argument("--report", required=True)
@@ -69,6 +74,15 @@ def main(argv=None):
             save({"changed_axes": axes, "configurations": 2**len(axes),
                   "baseline_sha256": digest(baseline), "candidate_sha256": digest(candidate)}, None)
             return 0
+        if args.command == "evaluate":
+            result = evaluate(read_json(args.report, MAX_REPORT_BYTES), args.evidence_dir,
+                              read_json(args.baseline), read_json(args.candidate),
+                              read_json(args.scenarios), read_json(args.expectations))
+            if args.format == "prometheus":
+                print(metrics(result), end="")
+            else:
+                save(result, None)
+            return {"PROMOTE": 0, "BLOCK": 1, "INCONCLUSIVE": 2}[result["decision"]]
         if args.command == "verify-report":
             report = read_json(args.report, MAX_REPORT_BYTES)
             check_report(report)
